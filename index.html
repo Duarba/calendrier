@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>24 jours, 24 selfies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@600&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* Layout: nuit de sapin, portes en papier découpé en mosaïque désordonnée ; derrière chaque porte, un selfie en polaroid */
+:root {
+  --night: #0d2420;
+  --night-2: #16372f;
+  --cream: #f6ecda;
+  --paper: #f3e6cf;
+  --ink: #221c16;
+  --muted: #a9c2b8;
+  --berry: #c4453c;
+  --gold: #e4b24c;
+  --frost: #a3cdd0;
+  --kraft: #bf9166;
+  --pine: #3a7a5f;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--night); }
+body {
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, var(--night-2), transparent 70%),
+    var(--night);
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 980px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 56px;
+  display: flex; flex-direction: column; gap: 28px;
+}
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.eyebrow { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: var(--gold); margin: 0 0 6px; }
+h1 {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.2rem, 7vw, 4.2rem); line-height: .95; margin: 0;
+  text-wrap: balance; color: var(--cream);
+}
+h1 span { color: var(--berry); }
+.status { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 8px 14px; border-radius: 999px;
+  background: rgba(246,236,218,.08); border: 1px solid rgba(246,236,218,.16);
+  font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.chip b { font-family: var(--display); font-weight: 400; font-size: 20px; color: var(--cream); }
+
+.hint { margin: -12px 0 0; color: var(--muted); font-size: 15px; max-width: 60ch; }
+
+/* Grille */
+.grid-wrap { container-type: inline-size; }
+.grid {
+  --cols: 6; --gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  /* Hauteur de rangée = largeur d'une colonne, même quand une rangée ne contient que des cases larges */
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  grid-auto-flow: dense;
+  gap: var(--gap);
+}
+.cell {
+  position: relative;
+  perspective: 900px;
+  border: 0; padding: 0; margin: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit;
+  max-width: 100%;
+}
+.cell.wide { grid-column: span 2; aspect-ratio: auto; }
+.cell.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+
+.inside {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+  background: #081a17;
+  box-shadow: inset 0 4px 14px rgba(0,0,0,.6);
+  display: grid; place-items: center;
+  font-size: 26px;
+}
+.inside img {
+  position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px);
+  object-fit: cover; border-radius: 6px;
+  opacity: 0; transition: opacity .4s .25s;
+}
+.cell.open .inside img { opacity: 1; }
+
+.door {
+  position: absolute; inset: 0; border-radius: 10px;
+  transform-origin: left center;
+  transition: transform .7s cubic-bezier(.3,.7,.2,1), box-shadow .3s;
+  display: flex; align-items: flex-start; justify-content: flex-start;
+  padding: 10px 12px;
+  background: var(--c);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.18), transparent 55%),
+    repeating-linear-gradient(115deg, rgba(0,0,0,.035) 0 2px, transparent 2px 6px);
+  box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 10px 18px rgba(0,0,0,.25);
+  color: var(--n);
+  backface-visibility: hidden;
+}
+.door::after {
+  content: ""; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+  border-radius: 50%; background: rgba(0,0,0,.22);
+}
+.num { font-family: var(--display); font-size: clamp(22px, 4.4vw, 36px); line-height: 1; }
+.big .num { font-size: clamp(48px, 11vw, 96px); }
+.wide .num { font-size: clamp(26px, 5vw, 42px); }
+
+.cell.open .door { transform: rotateY(-108deg); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.cell.locked .door { filter: saturate(.55) brightness(.82); }
+.cell.locked .door::before {
+  content: "🔒"; position: absolute; right: 8px; bottom: 6px; font-size: 13px; opacity: .55;
+}
+.cell.today .door { outline: 3px solid var(--gold); outline-offset: 3px; animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { outline-color: rgba(228,178,76,.25); } }
+.cell:not(.open):not(.locked):hover .door { transform: rotateY(-14deg); }
+.cell:focus-visible { outline: none; }
+.cell:focus-visible .door, .cell.open:focus-visible .inside { outline: 3px solid var(--frost); outline-offset: 3px; }
+.cell.shake { animation: shake .45s; }
+@keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+
+/* Modale polaroid */
+dialog {
+  border: 0; padding: 0; background: transparent; color: var(--ink);
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px); overflow: visible;
+}
+dialog::backdrop { background: rgba(5,15,13,.78); backdrop-filter: blur(3px); }
+dialog[open] .polaroid { animation: pop .45s cubic-bezier(.2,1.3,.4,1); }
+@keyframes pop { from { transform: rotate(-8deg) scale(.8) translateY(30px); opacity: 0; } }
+.polaroid {
+  margin: 0; background: #fffdf8; color: var(--ink);
+  padding: 14px 14px 18px; border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  transform: rotate(var(--tilt, -1.5deg));
+  display: flex; flex-direction: column; gap: 12px;
+  max-height: calc(100dvh - 32px); overflow: auto;
+}
+.photo {
+  position: relative; background: #1b1b1b; border-radius: 2px; overflow: hidden;
+  display: grid; place-items: center; min-height: 200px;
+}
+.photo img { display: block; width: 100%; height: auto; max-height: 58dvh; object-fit: cover; }
+.photo .missing { color: #ddd; font-weight: 600; padding: 60px 20px; text-align: center; }
+.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-inline: 4px; }
+.meta .day { font-family: var(--display); font-size: 14px; color: var(--berry); }
+.meta .count { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8a7f72; }
+.polaroid h2 { font-family: var(--hand); font-weight: 600; font-size: 34px; line-height: 1; margin: 0; padding-inline: 4px; }
+.polaroid p { margin: 0; padding-inline: 4px; font-size: 16px; }
+.actions { display: flex; justify-content: flex-end; padding-inline: 4px; }
+.btn {
+  font: inherit; font-weight: 800; font-size: 15px; cursor: pointer;
+  border-radius: 999px; padding: 9px 18px; border: 0;
+  background: var(--berry); color: #fff;
+}
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px); opacity: 0;
+  background: var(--cream); color: var(--ink); font-weight: 600;
+  padding: 12px 18px; border-radius: 999px; z-index: 20;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: .3s; pointer-events: none;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+footer { color: var(--muted); font-size: 13px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+footer button { font: inherit; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 30; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+@media (max-width: 640px) {
+  .grid { --cols: 4; --gap: 8px; }
+  .door { padding: 7px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door, .inside img { transition: none; }
+  .cell.today .door, dialog[open] .polaroid, .cell.shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Décembre 2026</p>
+      <h1>24 jours,<br><span>24 selfies</span></h1>
+    </div>
+    <div class="status">
+      <span class="chip"><b id="countdown">24</b> <span id="countdown-label">jours avant Noël</span></span>
+      <span class="chip"><b id="opened">0</b>/24 ouvertes</span>
+    </div>
+  </header>
+  <p class="hint" id="hint">Derrière chaque case, un selfie de nous deux.</p>
+
+  <div class="grid-wrap"><div class="grid" id="grid" role="list"></div></div>
+
+  <footer>
+    <button type="button" id="reset">Refermer toutes les cases</button>
+  </footer>
+</div>
+
+<dialog id="modal" aria-labelledby="m-title">
+  <figure class="polaroid" id="m-card">
+    <div class="photo" id="m-photo"></div>
+    <div class="meta"><span class="day" id="m-day"></span><span class="count" id="m-count"></span></div>
+    <h2 id="m-title"></h2>
+    <div class="actions"><button class="btn" type="button" id="m-close">Fermer</button></div>
+  </figure>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Un selfie par jour : photos/01.jpg … photos/24.jpg
+const P = [
+  { t: "En bonnets de Khöln", c: "Cologne, la laine jusqu'aux oreilles et une cathédrale immense derrière nous. Le froid, c'est plus drôle à deux." },
+  { t: "Les Christou à Sintra", c: "Ciel bleu, sculpture tressée et cette moue que je connais par cœur." },
+  { t: "Sunglasses experience", c: "Lunettes de soleil, lumière dorée et toute une ville à nos pieds." },
+  { t: "Coiffure : tempête", c: "Des gouttes plein les lunettes, les cheveux dans tous les sens. Et on a adoré." },
+  { t: "En flag'", c: "Une sieste en voyage, immortalisée pour la postérité. Tu dormais si bien." },
+  { t: "Dimanche canapé", c: "Les meilleures aventures finissent souvent là, collés l'un à l'autre." },
+  { t: "Après-sieste sur les cuisses", c: "Le soleil, la mer pas loin et mon sourire le plus large de tout l'album." },
+  { t: "Malte le coucher de soleil", c: "La mer, une vieille tour au loin et le vent dans tes cheveux." },
+  { t: "Cadrage parfait", c: "Un nez, un œil, beaucoup de nuages. Un chef-d'œuvre, clairement." },
+  { t: "GTA VI", c: "Casquettes, lunettes noires et regards de cow-boys devant les grandes roches rouges. Merci pour toutes ces aventures, et vivement les prochaines. Joyeux Noël !" },
+  { t: "Pas contente !", c: "Celle-là devrait être classée monument historique." },
+  { t: "Vue sur les dauphins", c: "Herbe verte, mer bleue et un bisou en embuscade derrière mon épaule." },
+  { t: "Copilote de choc", c: "Coussin de voyage, soleil couchant, et zéro aide pour la navigation." },
+  { t: "Tontons du Bled", c: "L'eau turquoise, une petite église sur son île et ta joue gonflée." },
+  { t: "Tatas du Bled", c: "Sous les arbres d'automne, en mode surprise totale. Aucune idée de pourquoi." },
+  { t: "Attention à la vague !", c: "Une falaise dorée, la mer agitée et tes cheveux en totale liberté." },
+  { t: "Jeunes et moches", c: "Micro, console et l'horloge rouge qui fait foi. On était à l'antenne." },
+  { t: "Poussière d'Etna", c: "Paysage lunaire, capuche bien serrée et deux V de victoire." },
+  { t: "Strength in numbers", c: "Tout le monde en jaune, et nous deux au milieu. À deux, on fait une sacrée équipe." },
+  { t: "Ça crame", c: "Herbes dorées, soleil qui tape et ce petit air tranquille." },
+  { t: "Décadrage d'avant décollage", c: "L'hélico nous attend derrière. Nous, on cadre surtout nos fronts." },
+  { t: "Grands mignons du Grand Canyon", c: "Le Grand Canyon dans le dos. On est tout petits, mais on sourit en grand." },
+  { t: "Pas contente Part. 2", c: "Un temple antique en fond, et une grimace qui mériterait d'être classée elle aussi." },
+  { t: "Kanpai !", c: "Des néons partout, une bière bien fraîche et ma tête d'ahuri. Santé !" }
+];
+const photo = d => `photos/${String(d).padStart(2, "0")}.jpg`;
+
+// Ordre mélangé, comme sur un vrai calendrier de l'Avent
+const ORDER = [7, 24, 15, 2, 11, 19, 22, 5, 13, 1, 17, 9, 20, 3, 16, 8, 12, 23, 6, 21, 10, 4, 18, 14];
+const WIDE = new Set([2, 13, 20, 6, 9, 17, 4, 22, 11]);
+const COLORS = [
+  ["var(--berry)", "var(--cream)"], ["var(--kraft)", "var(--ink)"], ["var(--frost)", "var(--ink)"],
+  ["var(--gold)", "var(--ink)"], ["var(--pine)", "var(--cream)"], ["var(--cream)", "var(--berry)"]
+];
+const KEY = "avent-2026-selfies";
+
+// Déblocage temporaire de toutes les cases pour relecture : repasser à false avant d'offrir le calendrier
+const APERCU = false;
+function lastAvailableDay() {
+  if (APERCU || location.hash === "#apercu") return 24;
+  const d = new Date(), m = d.getMonth();
+  if (m === 11) return Math.min(d.getDate(), 24);
+  if (m === 0) return 24;
+  return 0;
+}
+function load() { try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return new Set(); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch {} }
+
+let opened = load();
+const grid = document.getElementById("grid");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function render() {
+  const avail = lastAvailableDay();
+  grid.innerHTML = "";
+  ORDER.forEach((day, i) => {
+    const [c, n] = COLORS[(day * 7 + i) % COLORS.length];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cell" + (day === 24 ? " big" : WIDE.has(day) ? " wide" : "");
+    btn.setAttribute("role", "listitem");
+    btn.style.setProperty("--c", c); btn.style.setProperty("--n", n);
+    const isOpen = opened.has(day) && day <= avail;
+    if (isOpen) btn.classList.add("open");
+    if (day > avail) btn.classList.add("locked");
+    if (day === avail && !isOpen && location.hash !== "#apercu") btn.classList.add("today");
+    btn.setAttribute("aria-label", `Case du ${day} décembre` + (day > avail ? ", fermée" : isOpen ? ", déjà ouverte" : ""));
+    // La miniature n'est chargée qu'une fois la case accessible, pour garder la surprise
+    const thumb = day <= avail ? `<img src="${photo(day)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+    btn.innerHTML = `<span class="inside">${thumb}</span><span class="door"><span class="num">${day}</span></span>`;
+    btn.addEventListener("click", () => onCell(btn, day));
+    grid.appendChild(btn);
+  });
+  document.getElementById("opened").textContent = [...opened].filter(d => d <= avail).length;
+  const now = new Date();
+  const xmas = new Date(now.getFullYear(), 11, 25);
+  const days = Math.ceil((xmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const cd = document.getElementById("countdown"), cl = document.getElementById("countdown-label");
+  if (days > 0) { cd.textContent = days; cl.textContent = days > 1 ? "jours avant Noël" : "jour avant Noël"; }
+  else { cd.textContent = "🎄"; cl.textContent = "Joyeux Noël"; }
+  if (avail === 0) document.getElementById("hint").textContent = "Le calendrier ouvre le 1er décembre. Revenez à ce moment-là pour le premier selfie.";
+}
+
+function onCell(btn, day) {
+  const avail = lastAvailableDay();
+  if (day > avail) {
+    const wait = avail === 0 ? null : day - avail;
+    toast(wait ? `Patience ! Ce selfie se dévoile dans ${wait} jour${wait > 1 ? "s" : ""}.` : `Cette case s'ouvre le ${day} décembre.`);
+    btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+    return;
+  }
+  const first = !btn.classList.contains("open");
+  btn.classList.add("open"); btn.classList.remove("today");
+  opened.add(day); save();
+  document.getElementById("opened").textContent = [...opened].filter(d => d <= avail).length;
+  setTimeout(() => showSelfie(day), first && !reduce ? 650 : 0);
+}
+
+const modal = document.getElementById("modal");
+function showSelfie(day) {
+  const s = P[day - 1];
+  const box = document.getElementById("m-photo");
+  box.innerHTML = "";
+  const img = new Image();
+  img.alt = `Selfie du ${day} décembre`;
+  img.onerror = () => { box.innerHTML = '<div class="missing">📷 Ce selfie arrive bientôt.</div>'; };
+  img.src = photo(day);
+  box.appendChild(img);
+  document.getElementById("m-card").style.setProperty("--tilt", (day % 2 ? -1.6 : 1.4) + "deg");
+  document.getElementById("m-day").textContent = `${day} décembre`;
+  document.getElementById("m-count").textContent = `Selfie ${day}/24`;
+  document.getElementById("m-title").textContent = s.t;
+  modal.showModal();
+  if (day === 24) confetti();
+}
+document.getElementById("m-close").addEventListener("click", () => modal.close());
+modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function confetti() {
+  if (reduce) return;
+  const cols = ["#c4453c", "#e4b24c", "#a3cdd0", "#f6ecda", "#3a7a5f"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = cols[i % cols.length];
+    c.style.animationDuration = 2 + Math.random() * 2 + "s";
+    c.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+document.getElementById("reset").addEventListener("click", () => {
+  opened = new Set(); save(); render(); toast("Toutes les cases sont refermées.");
+});
+addEventListener("hashchange", render);
+
+// Neige
+(function snow() {
+  const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  let W, H, flakes = [];
+  function size() {
+    const dpr = devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(W * H / 9000);
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + .6, s: Math.random() * .6 + .25, d: Math.random() * 6 }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(246,236,218,.75)";
+    for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+  }
+  function tick(t) {
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(t / 1600 + f.d) * .3;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+    }
+    draw(); requestAnimationFrame(tick);
+  }
+  size(); addEventListener("resize", size);
+  reduce ? draw() : requestAnimationFrame(tick);
+})();
+
+render();
+</script>
+</body>
+</html>
